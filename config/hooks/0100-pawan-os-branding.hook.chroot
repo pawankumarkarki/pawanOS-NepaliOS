@@ -1,0 +1,42 @@
+#!/bin/sh
+set -e
+
+# Locale: enable Nepali + keep en_US as fallback
+sed -i 's/^# ne_NP.UTF-8/ne_NP.UTF-8/' /etc/locale.gen || echo "ne_NP.UTF-8 UTF-8" >> /etc/locale.gen
+sed -i 's/^# en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen || echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen
+locale-gen
+
+# OS identity (os-release, lsb-release) - "Pawan OS", not a NepaLinux fork/rebrand
+cat > /etc/os-release <<'OSR'
+PRETTY_NAME="Pawan OS 1.0"
+NAME="Pawan OS"
+VERSION_ID="1.0"
+VERSION="1.0 (Sagarmatha)"
+VERSION_CODENAME=sagarmatha
+ID=pawanos
+ID_LIKE=debian
+HOME_URL="https://pawankumarkarki.com.np"
+OSR
+cp /etc/os-release /usr/lib/os-release
+
+cat > /etc/lsb-release <<'LSB'
+DISTRIB_ID=PawanOS
+DISTRIB_RELEASE=1.0
+DISTRIB_CODENAME=sagarmatha
+DISTRIB_DESCRIPTION="Pawan OS 1.0 (Sagarmatha)"
+LSB
+
+echo "pawan-os" > /etc/hostname
+
+# Pre-load English + Nepali (m17n traditional) ibus engines system-wide.
+# Exact m17n table name should be confirmed on first boot via `ibus-setup`
+# (Preferences > Input Method) if "m17n:ne:trad" isn't listed as-is.
+mkdir -p /etc/dconf/db/local.d
+cat > /etc/dconf/db/local.d/00-ibus-nepali <<'DCONF'
+[org/freedesktop/ibus/general]
+preload-engines=['xkb:us::eng', 'm17n:ne:trad']
+engines-order=['xkb:us::eng', 'm17n:ne:trad']
+DCONF
+dconf update || true
+
+echo "Pawan OS branding hook complete."

@@ -1,0 +1,9 @@
+task-xfce-desktop
+lightdm
+onboard
+network-manager
+network-manager-gnome
+firmware-linux
+firmware-misc-nonfree
+dconf-cli
+dconf-gsettings-backend
