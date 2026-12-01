@@ -1,5 +1,6 @@
 cache/
 chroot/
+binary/
 binary.*
 .build/
 *.iso
@@ -7,4 +8,7 @@ binary.*
 *.log
 *.files
 *.packages
+*.packages.*
+chroot.headers
 *.contents
+.lock

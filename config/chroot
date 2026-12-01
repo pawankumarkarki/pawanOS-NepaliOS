@@ -26,15 +26,15 @@ LB_KEYRING_PACKAGES="debian-archive-keyring"
 
 # $LB_LINUX_FLAVOURS: set kernel flavour to use
 # (Default: autodetected)
-LB_LINUX_FLAVOURS="amd64"
+LB_LINUX_FLAVOURS="surface"
 
 # $LB_LINUX_PACKAGES: set kernel packages to use
 # (Default: autodetected)
 LB_LINUX_PACKAGES="linux-image"
 
 # $LB_SECURITY: enable security updates
-# (Default: true)
-LB_SECURITY="true"
+# (Default: false)
+LB_SECURITY="false"
 
 # $LB_VOLATILE: enable volatile updates
 # (Default: true)

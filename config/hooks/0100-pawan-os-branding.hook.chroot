@@ -1,29 +1,35 @@
 #!/bin/sh
 set -e
 
-# Locale: enable Nepali + keep en_US as fallback
-sed -i 's/^# ne_NP.UTF-8/ne_NP.UTF-8/' /etc/locale.gen || echo "ne_NP.UTF-8 UTF-8" >> /etc/locale.gen
-sed -i 's/^# en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen || echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen
+# Locale: enable Nepali + keep en_US as fallback.
+# /etc/locale.gen doesn't exist at all in a noninteractive debootstrap chroot
+# (the locales package only populates it when debconf is answered) - write it
+# directly rather than assuming/editing an existing template.
+cat > /etc/locale.gen <<'LOCGEN'
+en_US.UTF-8 UTF-8
+ne_NP.UTF-8 UTF-8
+LOCGEN
 locale-gen
 
 # OS identity (os-release, lsb-release) - "Pawan OS", not a NepaLinux fork/rebrand
 cat > /etc/os-release <<'OSR'
-PRETTY_NAME="Pawan OS 1.0"
-NAME="Pawan OS"
-VERSION_ID="1.0"
-VERSION="1.0 (Sagarmatha)"
+PRETTY_NAME="PawanOS - Nepali OS for Surface Pro 4 (v0)"
+NAME="PawanOS"
+VERSION_ID="0"
+VERSION="v0 (Sagarmatha)"
 VERSION_CODENAME=sagarmatha
 ID=pawanos
 ID_LIKE=debian
 HOME_URL="https://pawankumarkarki.com.np"
 OSR
-cp /etc/os-release /usr/lib/os-release
+# Note: /etc/os-release is already a symlink to /usr/lib/os-release on
+# usr-merged Debian, so writing to it above already updated both - no cp needed.
 
 cat > /etc/lsb-release <<'LSB'
 DISTRIB_ID=PawanOS
-DISTRIB_RELEASE=1.0
+DISTRIB_RELEASE=v0
 DISTRIB_CODENAME=sagarmatha
-DISTRIB_DESCRIPTION="Pawan OS 1.0 (Sagarmatha)"
+DISTRIB_DESCRIPTION="PawanOS - Nepali OS for Surface Pro 4 (v0)"
 LSB
 
 echo "pawan-os" > /etc/hostname
@@ -38,5 +44,24 @@ preload-engines=['xkb:us::eng', 'm17n:ne:trad']
 engines-order=['xkb:us::eng', 'm17n:ne:trad']
 DCONF
 dconf update || true
+
+# live-build's bundled isolinux theme (config/bootloaders/isolinux/live.cfg.in
+# generation) calls the long-removed legacy `rsvg` tool with old-style
+# positional output: `rsvg OPTIONS... in.svg out.png`. Current librsvg2-bin
+# only ships `rsvg-convert`, which requires `-o out` instead - confirmed by
+# testing both the plain-symlink approach (fails: "Multiple SVG files are
+# only allowed for PDF and (E)PS output" - rsvg-convert treats a positional
+# last arg as another input, not output) and this wrapper (works).
+cat > /usr/bin/rsvg <<'RSVGWRAP'
+#!/bin/sh
+args=""
+while [ $# -gt 1 ]; do
+    args="$args $1"
+    shift
+done
+output="$1"
+exec rsvg-convert $args -o "$output"
+RSVGWRAP
+chmod +x /usr/bin/rsvg
 
 echo "Pawan OS branding hook complete."
