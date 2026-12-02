@@ -1,6 +1,25 @@
 #!/bin/sh
 set -e
 
+# Force initrd generation for every installed kernel, explicitly, rather than
+# relying on dpkg trigger ordering during the package-install passes. Root
+# cause confirmed from build.log: dpkg configured linux-image-surface BEFORE
+# initramfs-tools (no ordering guarantee between unrelated packages in one
+# apt transaction), so the kernel's postinst had nothing to build an initrd
+# with. The subsequent deferred initramfs-tools triggers fired (visible in
+# the log) but never actually produced /boot/initrd.img-* in this chroot -
+# by the time THIS hook runs (after all install/live passes), both the
+# kernel and initramfs-tools are fully configured, so this is unambiguous.
+for kv in /lib/modules/*; do
+    kv="$(basename "$kv")"
+    if [ -e "/boot/initrd.img-$kv" ]; then
+        update-initramfs -u -k "$kv"
+    else
+        update-initramfs -c -k "$kv"
+    fi
+done
+ls -la /boot/initrd.img-* || { echo "FATAL: no initrd was generated"; exit 1; }
+
 # Locale: enable Nepali + keep en_US as fallback.
 # /etc/locale.gen doesn't exist at all in a noninteractive debootstrap chroot
 # (the locales package only populates it when debconf is answered) - write it
@@ -44,24 +63,5 @@ preload-engines=['xkb:us::eng', 'm17n:ne:trad']
 engines-order=['xkb:us::eng', 'm17n:ne:trad']
 DCONF
 dconf update || true
-
-# live-build's bundled isolinux theme (config/bootloaders/isolinux/live.cfg.in
-# generation) calls the long-removed legacy `rsvg` tool with old-style
-# positional output: `rsvg OPTIONS... in.svg out.png`. Current librsvg2-bin
-# only ships `rsvg-convert`, which requires `-o out` instead - confirmed by
-# testing both the plain-symlink approach (fails: "Multiple SVG files are
-# only allowed for PDF and (E)PS output" - rsvg-convert treats a positional
-# last arg as another input, not output) and this wrapper (works).
-cat > /usr/bin/rsvg <<'RSVGWRAP'
-#!/bin/sh
-args=""
-while [ $# -gt 1 ]; do
-    args="$args $1"
-    shift
-done
-output="$1"
-exec rsvg-convert $args -o "$output"
-RSVGWRAP
-chmod +x /usr/bin/rsvg
 
 echo "Pawan OS branding hook complete."

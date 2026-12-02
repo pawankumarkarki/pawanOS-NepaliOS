@@ -1,12 +1,8 @@
 xfce4
 xfce4-goodies
 lightdm
-isolinux
-syslinux-utils
 onboard
 network-manager
 network-manager-gnome
-firmware-linux
-firmware-misc-nonfree
 dconf-cli
 dconf-gsettings-backend
