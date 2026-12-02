@@ -28,7 +28,7 @@ sha256sum -c SHA256SUMS
 Use [Rufus](https://rufus.ie/) (Windows), [balenaEtcher](https://etcher.balena.io/) (Windows/macOS/Linux), or on Linux/macOS directly:
 
 ```bash
-sudo dd if=PawanOS-Nepali-OS-SurfacePro4-v0.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=PawanOS-Nepali-OS-SurfacePro4-v1.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Replace `/dev/sdX` with your actual USB drive — **double-check this**, the wrong target will destroy data on that disk.
@@ -38,9 +38,23 @@ Replace `/dev/sdX` with your actual USB drive — **double-check this**, the wro
 This repository holds the full [live-build](https://wiki.debian.org/LiveBuild) configuration used to produce the ISO — nothing hidden, fully reproducible.
 
 ```bash
-sudo apt-get install live-build debootstrap
+# Needs Debian's current live-build (1:20230502+), not an older distro's
+# bundled version - older releases (e.g. Ubuntu's) hardcode BIOS-only
+# isolinux boot for ISO images and cannot produce a UEFI-bootable image,
+# which Surface Pro 4 requires (no legacy/CSM boot support).
+sudo apt-get install debootstrap debian-archive-keyring
+curl -sO http://deb.debian.org/debian/pool/main/l/live-build/live-build_20230502_all.deb
+sudo dpkg -i live-build_20230502_all.deb
+
 git clone https://github.com/pawankumarkarki/pawanOS-NepaliOS.git
 cd pawanOS-NepaliOS
+
+# One-time host patch: this live-build version dropped the old mechanism
+# for injecting extra packages into the debootstrap base system, which is
+# needed to get ca-certificates/gnupg present before the chroot stage
+# fetches the HTTPS linux-surface repo.
+sudo bash patch_debootstrap_include.sh
+
 sudo lb build
 ```
 
@@ -48,7 +62,7 @@ See `config/` for the full package lists, hooks, and bootloader setup.
 
 ## Status
 
-This is the **v0** release — the first ISO build produced from this configuration. It builds cleanly and the same kernel/package set is proven on other Surface Pro 4 hardware in the field, but this specific image has not yet been flash-tested end-to-end on physical Surface Pro 4 hardware. If you try it, please [open an issue](https://github.com/pawankumarkarki/pawanOS-NepaliOS/issues) with what worked and what didn't.
+**v1** — rebuilt on current Debian `live-build` after discovering the v0 release could never have booted on real hardware: it only had a BIOS-only (isolinux) bootloader, and Surface Pro 4 is UEFI-only. v1 produces a real hybrid BIOS+UEFI image (confirmed via its partition table: a proper EFI system partition is present). This has not yet been flash-tested end-to-end on physical Surface Pro 4 hardware. If you try it, please [open an issue](https://github.com/pawankumarkarki/pawanOS-NepaliOS/issues) with what worked and what didn't.
 
 ## License
 
