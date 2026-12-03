@@ -28,7 +28,7 @@ sha256sum -c SHA256SUMS
 Use [Rufus](https://rufus.ie/) (Windows), [balenaEtcher](https://etcher.balena.io/) (Windows/macOS/Linux), or on Linux/macOS directly:
 
 ```bash
-sudo dd if=PawanOS-Nepali-OS-SurfacePro4-v1.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=PawanOS-Nepali-OS-SurfacePro4-v4.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Replace `/dev/sdX` with your actual USB drive — **double-check this**, the wrong target will destroy data on that disk.
@@ -62,7 +62,14 @@ See `config/` for the full package lists, hooks, and bootloader setup.
 
 ## Status
 
-**v1** — rebuilt on current Debian `live-build` after discovering the v0 release could never have booted on real hardware: it only had a BIOS-only (isolinux) bootloader, and Surface Pro 4 is UEFI-only. v1 produces a real hybrid BIOS+UEFI image (confirmed via its partition table: a proper EFI system partition is present). This has not yet been flash-tested end-to-end on physical Surface Pro 4 hardware. If you try it, please [open an issue](https://github.com/pawankumarkarki/pawanOS-NepaliOS/issues) with what worked and what didn't.
+**v4** — confirmed booting on real Surface Pro 4 hardware. History:
+- **v0**: BIOS-only (isolinux) bootloader — never booted, Surface Pro 4 is UEFI-only
+- **v1**: switched to current Debian `live-build` with real hybrid BIOS+UEFI boot — **confirmed booting to a live desktop on real hardware**
+- **v2**: fixed a boot parameter that had forced Nepali as the entire physical keyboard layout instead of an opt-in input method
+- **v3**: added `openssh-server` for remote access
+- **v4**: added Firefox (no browser was included before), fixed the system locale defaulting to Nepali everywhere (same class of bug as the v2 keyboard issue — garbled terminal/app text), enabled touchpad tap-to-click and two-finger-tap-for-right-click (off by default upstream), and pre-seeded 2x HiDPI display scaling for the Surface Pro 4's 2736×1824 panel
+
+If you try it, please [open an issue](https://github.com/pawankumarkarki/pawanOS-NepaliOS/issues) with what worked and what didn't.
 
 ## License
 
