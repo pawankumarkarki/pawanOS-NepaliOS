@@ -6,3 +6,5 @@ network-manager
 network-manager-gnome
 dconf-cli
 dconf-gsettings-backend
+openssh-server
+firefox-esr

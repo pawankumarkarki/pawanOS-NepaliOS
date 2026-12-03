@@ -64,4 +64,24 @@ engines-order=['xkb:us::eng', 'm17n:ne:trad']
 DCONF
 dconf update || true
 
+# Surface Pro 4's panel is 2736x1824 packed into 12.3" (~267 PPI) - at
+# default 1x/96dpi scaling that's an unusably tiny UI. XFCE doesn't
+# auto-detect HiDPI, so pre-seed a 2x window-scaling default (GTK apps +
+# fonts) into /etc/skel so any new user profile (including the live
+# session's default "user" account, whose home is copied from /etc/skel
+# at first login) starts out at a comfortable effective resolution
+# instead of requiring manual display-settings adjustment after boot.
+mkdir -p /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XSETTINGS'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Gdk" type="empty">
+    <property name="WindowScalingFactor" type="int" value="2"/>
+  </property>
+  <property name="Xft" type="empty">
+    <property name="DPI" type="int" value="192"/>
+  </property>
+</channel>
+XSETTINGS
+
 echo "Pawan OS branding hook complete."
