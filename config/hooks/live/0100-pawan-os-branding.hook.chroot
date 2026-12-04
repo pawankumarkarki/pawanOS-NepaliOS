@@ -39,7 +39,7 @@ VERSION="v5 (Sagarmatha)"
 VERSION_CODENAME=sagarmatha
 ID=pawanos
 ID_LIKE=debian
-HOME_URL="https://pawankumarkarki.com.np"
+HOME_URL="https://github.com/pawankumarkarki/pawanOS-NepaliOS"
 OSR
 # Note: /etc/os-release is already a symlink to /usr/lib/os-release on
 # usr-merged Debian, so writing to it above already updated both - no cp needed.

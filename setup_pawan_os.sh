@@ -67,6 +67,29 @@ openssh-server
 firefox-esr
 EOF
 
+# Calamares installer, for installing PawanOS to the internal hard disk
+# (dual-boot alongside an existing OS, or standalone). calamares-settings-
+# debian ships ready-made module configs (partition/bootloader/users/etc)
+# for Debian-based systems, rather than needing to write these from scratch.
+#
+# grub-efi-amd64/grub-pc-bin/os-prober/efibootmgr must be PERSISTENT here
+# (not just transiently installed during ISO build, which is what we had
+# before) - Calamares's bootloader module runs `grub-install` against the
+# TARGET disk from within the running live session, so these tools need
+# to actually be part of the live filesystem, not removed after the ISO's
+# own boot files were generated. os-prober is what lets the installer
+# detect an existing OS (e.g. macOS/Hackintosh) and offer "install
+# alongside" for a real dual-boot setup instead of only offering to erase
+# the whole disk.
+cat > config/package-lists/installer.list.chroot_live <<'EOF'
+calamares
+calamares-settings-debian
+grub-efi-amd64
+grub-pc-bin
+os-prober
+efibootmgr
+EOF
+
 cat > config/package-lists/nepali.list.chroot_live <<'EOF'
 locales
 fonts-deva
@@ -147,7 +170,7 @@ VERSION="v5 (Sagarmatha)"
 VERSION_CODENAME=sagarmatha
 ID=pawanos
 ID_LIKE=debian
-HOME_URL="https://pawankumarkarki.com.np"
+HOME_URL="https://github.com/pawankumarkarki/pawanOS-NepaliOS"
 OSR
 # Note: /etc/os-release is already a symlink to /usr/lib/os-release on
 # usr-merged Debian, so writing to it above already updated both - no cp needed.
