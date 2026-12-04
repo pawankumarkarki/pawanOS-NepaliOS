@@ -32,10 +32,10 @@ locale-gen
 
 # OS identity (os-release, lsb-release) - "Pawan OS", not a NepaLinux fork/rebrand
 cat > /etc/os-release <<'OSR'
-PRETTY_NAME="PawanOS - Nepali OS for Surface Pro 4 (v0)"
+PRETTY_NAME="PawanOS - Nepali OS for Surface Pro 4 (v5)"
 NAME="PawanOS"
-VERSION_ID="0"
-VERSION="v0 (Sagarmatha)"
+VERSION_ID="5"
+VERSION="v5 (Sagarmatha)"
 VERSION_CODENAME=sagarmatha
 ID=pawanos
 ID_LIKE=debian
@@ -46,9 +46,9 @@ OSR
 
 cat > /etc/lsb-release <<'LSB'
 DISTRIB_ID=PawanOS
-DISTRIB_RELEASE=v0
+DISTRIB_RELEASE=v5
 DISTRIB_CODENAME=sagarmatha
-DISTRIB_DESCRIPTION="PawanOS - Nepali OS for Surface Pro 4 (v0)"
+DISTRIB_DESCRIPTION="PawanOS - Nepali OS for Surface Pro 4 (v5)"
 LSB
 
 echo "pawan-os" > /etc/hostname
@@ -65,23 +65,143 @@ DCONF
 dconf update || true
 
 # Surface Pro 4's panel is 2736x1824 packed into 12.3" (~267 PPI) - at
-# default 1x/96dpi scaling that's an unusably tiny UI. XFCE doesn't
-# auto-detect HiDPI, so pre-seed a 2x window-scaling default (GTK apps +
-# fonts) into /etc/skel so any new user profile (including the live
-# session's default "user" account, whose home is copied from /etc/skel
-# at first login) starts out at a comfortable effective resolution
-# instead of requiring manual display-settings adjustment after boot.
+# default 1x/96dpi that's an unusably tiny UI. XFCE doesn't auto-detect
+# HiDPI, so pre-seed a moderate font-only DPI bump into /etc/skel (GDK
+# WindowScalingFactor stays 1 - icons/windows at normal size - only Xft
+# DPI goes up) so any new user profile (including the live session's
+# default "user" account, whose home is copied from /etc/skel at first
+# login) starts out reasonably readable without manual adjustment.
+# NOTE: an earlier attempt used WindowScalingFactor=2 (full icon/window
+# doubling) - confirmed via live user feedback that this felt oversized
+# ("zoomed") for everyday use, hence the lighter DPI-only approach here.
 mkdir -p /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XSETTINGS'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xsettings" version="1.0">
   <property name="Gdk" type="empty">
-    <property name="WindowScalingFactor" type="int" value="2"/>
+    <property name="WindowScalingFactor" type="int" value="1"/>
   </property>
   <property name="Xft" type="empty">
-    <property name="DPI" type="int" value="192"/>
+    <property name="DPI" type="int" value="144"/>
   </property>
 </channel>
 XSETTINGS
+
+# Panel config below is just the stock XFCE defaults, written explicitly
+# as a baseline (rather than relying on XFCE's own built-in defaults) so
+# future scaling tweaks have a known starting point to adjust from. The
+# v4 build's WindowScalingFactor=2 attempt needed the panel doubled too
+# (clock/systray text was overflowing the panel height) - not needed at
+# this lighter DPI-only setting, so reverted back to stock here.
+# Reference - a live v4 session's actual xfce4-panel.xml defaults were:
+# panel-1 size=26/icon-size=16, panel-2 size=48) - doubling both here.
+cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml <<'PANELXML'
+<?xml version="1.0" encoding="UTF-8"?>
+
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <value type="int" value="2"/>
+    <property name="dark-mode" type="bool" value="true"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="icon-size" type="uint" value="16"/>
+      <property name="size" type="uint" value="26"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="2"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="5"/>
+        <value type="int" value="6"/>
+        <value type="int" value="8"/>
+        <value type="int" value="9"/>
+        <value type="int" value="10"/>
+        <value type="int" value="11"/>
+        <value type="int" value="12"/>
+        <value type="int" value="13"/>
+        <value type="int" value="14"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="autohide-behavior" type="uint" value="1"/>
+      <property name="position" type="string" value="p=10;x=0;y=0"/>
+      <property name="length" type="uint" value="1"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="48"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="15"/>
+        <value type="int" value="16"/>
+        <value type="int" value="17"/>
+        <value type="int" value="18"/>
+        <value type="int" value="19"/>
+        <value type="int" value="20"/>
+        <value type="int" value="21"/>
+        <value type="int" value="22"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="applicationsmenu"/>
+    <property name="plugin-2" type="string" value="tasklist">
+      <property name="grouping" type="uint" value="1"/>
+    </property>
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="pager"/>
+    <property name="plugin-5" type="string" value="separator">
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-6" type="string" value="systray">
+      <property name="square-icons" type="bool" value="true"/>
+    </property>
+    <property name="plugin-8" type="string" value="pulseaudio">
+      <property name="enable-keyboard-shortcuts" type="bool" value="true"/>
+      <property name="show-notifications" type="bool" value="true"/>
+    </property>
+    <property name="plugin-9" type="string" value="power-manager-plugin"/>
+    <property name="plugin-10" type="string" value="notification-plugin"/>
+    <property name="plugin-11" type="string" value="separator">
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-12" type="string" value="clock"/>
+    <property name="plugin-13" type="string" value="separator">
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-14" type="string" value="actions"/>
+    <property name="plugin-15" type="string" value="showdesktop"/>
+    <property name="plugin-16" type="string" value="separator"/>
+    <property name="plugin-17" type="string" value="launcher">
+      <property name="items" type="array">
+        <value type="string" value="17963942391.desktop"/>
+      </property>
+    </property>
+    <property name="plugin-18" type="string" value="launcher">
+      <property name="items" type="array">
+        <value type="string" value="17963942392.desktop"/>
+      </property>
+    </property>
+    <property name="plugin-19" type="string" value="launcher">
+      <property name="items" type="array">
+        <value type="string" value="17963942393.desktop"/>
+      </property>
+    </property>
+    <property name="plugin-20" type="string" value="launcher">
+      <property name="items" type="array">
+        <value type="string" value="17963942394.desktop"/>
+      </property>
+    </property>
+    <property name="plugin-21" type="string" value="separator"/>
+    <property name="plugin-22" type="string" value="directorymenu">
+      <property name="base-directory" type="string" value="/home/user"/>
+    </property>
+  </property>
+</channel>
+PANELXML
 
 echo "Pawan OS branding hook complete."
